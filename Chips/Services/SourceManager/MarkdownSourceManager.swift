@@ -98,12 +98,30 @@ final class MarkdownSourceManager: ObservableObject {
             guard let path = source.iCloudPath,
                   let url = resolveBookmark(for: path) else { continue }
 
+            // A bookmark follows its file when the file moves. Keep it under the new path, which
+            // parseSource saves as the list's path; under the old one, the next refresh finds no
+            // bookmark and skips the list for good.
+            if url.path != path {
+                let bookmarks = UserDefaults.standard.dictionary(forKey: "sourceBookmarks") as? [String: Data] ?? [:]
+                UserDefaults.standard.set(Self.rekeyed(bookmarks, from: path, to: url.path), forKey: "sourceBookmarks")
+                print("ev=source_moved list=\(source.unwrappedName)")
+            }
+
             do {
                 try await parseSource(url: url, existingSource: source, context: context)
             } catch {
                 print("Failed to refresh source \(source.unwrappedName): \(error)")
             }
         }
+    }
+
+    /// The stored bookmarks with one moved from a list's old path to its new one.
+    nonisolated static func rekeyed(_ bookmarks: [String: Data], from old: String, to new: String) -> [String: Data] {
+        guard old != new, let data = bookmarks[old] else { return bookmarks }
+        var out = bookmarks
+        out.removeValue(forKey: old)
+        out[new] = data
+        return out
     }
 
     /// Start monitoring for file changes
