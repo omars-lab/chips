@@ -1,6 +1,11 @@
 # Chips iOS/macOS App - Development Commands
 # Usage: make <target>
 
+# Every recipe that pipes xcodebuild into xcbeautify starts with `set -o pipefail;`, so it fails
+# when xcodebuild fails. Without it, `make test-mac` exited 0 with 12 failing tests (2026-12-28).
+# (macOS make is 3.81, which ignores .SHELLFLAGS, so it is set per recipe.)
+SHELL := /bin/bash
+
 .PHONY: help setup build test run clean lint format \
         archive testflight release cloudkit-dev cloudkit-prod \
         docs screenshots generate run-ios run-ipad run-mac \
@@ -93,7 +98,7 @@ generate:
 
 build: generate
 	@echo "🔨 Building for iOS..."
-	@xcodebuild build \
+	@set -o pipefail; xcodebuild build \
 		-project $(PROJECT) \
 		-scheme $(SCHEME_IOS) \
 		-destination 'platform=iOS Simulator,name=$(IPHONE_SIMULATOR)' \
@@ -103,7 +108,7 @@ build: generate
 		-scheme $(SCHEME_IOS) \
 		-destination 'platform=iOS Simulator,name=$(IPHONE_SIMULATOR)'
 	@echo "🔨 Building for macOS..."
-	@xcodebuild build \
+	@set -o pipefail; xcodebuild build \
 		-project $(PROJECT) \
 		-scheme $(SCHEME_MACOS) \
 		-destination 'platform=macOS' \
@@ -116,7 +121,7 @@ build: generate
 
 build-ios: generate
 	@echo "🔨 Building for iOS..."
-	xcodebuild build \
+	set -o pipefail; xcodebuild build \
 		-project $(PROJECT) \
 		-scheme $(SCHEME_IOS) \
 		-configuration Debug \
@@ -125,14 +130,14 @@ build-ios: generate
 
 build-mac: generate
 	@echo "🔨 Building for macOS..."
-	xcodebuild build \
+	set -o pipefail; xcodebuild build \
 		-project $(PROJECT) \
 		-scheme $(SCHEME_MACOS) \
 		-destination 'platform=macOS' \
 		| xcbeautify
 
 build-release: generate
-	xcodebuild build \
+	set -o pipefail; xcodebuild build \
 		-project $(PROJECT) \
 		-scheme $(SCHEME_IOS) \
 		-configuration Release \
@@ -159,7 +164,7 @@ run-mac: generate
 run-mac-stdout: generate
 	@echo "💻 Building macOS app..."
 	@set +e; \
-	xcodebuild build \
+	set -o pipefail; xcodebuild build \
 		-project $(PROJECT) \
 		-scheme $(SCHEME_MACOS) \
 		-configuration Debug \
@@ -200,7 +205,7 @@ open: generate
 
 test: generate
 	@echo "🧪 Running unit tests..."
-	xcodebuild test \
+	set -o pipefail; xcodebuild test \
 		-project $(PROJECT) \
 		-scheme $(SCHEME_IOS) \
 		-destination 'platform=iOS Simulator,name=$(IPHONE_SIMULATOR)' \
@@ -209,7 +214,7 @@ test: generate
 
 test-ui: generate
 	@echo "🧪 Running UI tests..."
-	xcodebuild test \
+	set -o pipefail; xcodebuild test \
 		-project $(PROJECT) \
 		-scheme $(SCHEME_IOS) \
 		-destination 'platform=iOS Simulator,name=$(IPHONE_SIMULATOR)' \
@@ -217,7 +222,7 @@ test-ui: generate
 		| xcbeautify
 
 test-coverage: generate
-	xcodebuild test \
+	set -o pipefail; xcodebuild test \
 		-project $(PROJECT) \
 		-scheme $(SCHEME_IOS) \
 		-destination 'platform=iOS Simulator,name=$(IPHONE_SIMULATOR)' \
@@ -226,7 +231,7 @@ test-coverage: generate
 	@xcrun xccov view --report ~/Library/Developer/Xcode/DerivedData/Chips-*/Logs/Test/*.xcresult
 
 test-mac: generate
-	xcodebuild test \
+	set -o pipefail; xcodebuild test \
 		-project $(PROJECT) \
 		-scheme $(SCHEME_MACOS) \
 		-destination 'platform=macOS' \
@@ -320,7 +325,7 @@ docs: generate
 
 screenshots: generate
 	@echo "📸 Generating App Store screenshots..."
-	xcodebuild test \
+	set -o pipefail; xcodebuild test \
 		-project $(PROJECT) \
 		-scheme $(SCHEME_IOS) \
 		-destination 'platform=iOS Simulator,name=iPhone 15 Pro Max' \
