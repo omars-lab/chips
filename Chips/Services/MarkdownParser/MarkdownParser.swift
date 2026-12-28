@@ -130,6 +130,25 @@ final class MarkdownParser {
                         sortOrder += 1
                     }
                 }
+            } else if let paragraph = block as? Paragraph {
+                // A list can also be links on their own lines, with no "- " ("[title](url)"), as
+                // older Chips lists are: each such link is a chip.
+                for link in paragraph.children.compactMap({ $0 as? Markdown.Link }) {
+                    guard let destination = link.destination, let url = URL(string: destination) else { continue }
+                    let title = extractPlainText(from: link)
+                    chips.append(ParsedChip(
+                        title: tagExtractor.removeAllTags(from: title).trimmingCharacters(in: .whitespaces),
+                        rawMarkdown: "[\(title)](\(destination))",
+                        sectionTitle: currentSection,
+                        url: url,
+                        tags: [],
+                        actionTags: [],
+                        isTaskItem: false,
+                        isCompleted: false,
+                        sortOrder: sortOrder
+                    ))
+                    sortOrder += 1
+                }
             } else if let list = block as? OrderedList {
                 for item in list.listItems {
                     if let chip = parseListItem(item, section: currentSection, sortOrder: sortOrder) {
