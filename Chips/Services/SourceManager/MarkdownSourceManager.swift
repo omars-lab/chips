@@ -95,8 +95,14 @@ final class MarkdownSourceManager: ObservableObject {
         guard let sources = try? context.fetch(fetchRequest) else { return }
 
         for source in sources {
+            // A list in Chips's own iCloud folder has no bookmark (only a file picked by hand gets
+            // one), and Chips can read it by its path.
             guard let path = source.iCloudPath,
-                  let url = resolveBookmark(for: path) else { continue }
+                  let url = resolveBookmark(for: path)
+                    ?? (FileManager.default.isReadableFile(atPath: path) ? URL(fileURLWithPath: path) : nil) else {
+                print("ev=source_skipped list=\(source.unwrappedName) why=no_bookmark_and_not_readable")
+                continue
+            }
 
             // A bookmark follows its file when the file moves. Keep it under the new path, which
             // parseSource saves as the list's path; under the old one, the next refresh finds no

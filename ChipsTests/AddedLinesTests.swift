@@ -42,3 +42,14 @@ final class AddedLinesTests: XCTestCase {
         XCTAssertEqual(chips[1].title, "C")
     }
 }
+
+/// Older lists hold links on their own lines, with no "- " in front. Each one is a chip.
+final class BareLinkLinesTests: XCTestCase {
+    func testLinksOnTheirOwnLinesAreChips() {
+        let text = "---\ntitle: Made up\n---\n\n# Videos\n\n[One](https://example.com/one)\n[Two](https://example.com/two)\n\n# Other\n\n[Three](https://example.com/three)\n- [Four](https://example.com/four)"
+        let chips = MarkdownParser().parse(text).chips
+        XCTAssertEqual(chips.map(\.title), ["One", "Two", "Three", "Four"])
+        XCTAssertEqual(chips.map(\.sectionTitle), ["Videos", "Videos", "Other", "Other"])
+        XCTAssertEqual(chips.first?.url?.absoluteString, "https://example.com/one")
+    }
+}
