@@ -9,11 +9,9 @@ struct ChipsApp: App {
             ContentView()
                 .environment(\.managedObjectContext, persistenceController.container.viewContext)
                 .onOpenURL { ChipsLinkRouter.shared.open($0) }
+                // An open window takes a link, so a link never opens a second window.
+                .handlesExternalEvents(preferring: ["*"], allowing: ["*"])
         }
-        #if os(macOS)
-        // A link reuses the open window rather than opening a second one.
-        .handlesExternalEvents(matching: [ChipsLink.scheme])
-        #endif
         #if os(macOS)
         .commands {
             CommandGroup(replacing: .newItem) { }
