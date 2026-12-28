@@ -115,7 +115,7 @@ final class TagExtractor {
 
     /// Remove hashtags only
     func removeHashtags(from text: String) -> String {
-        removePattern(#"#\w+"#, from: text)
+        removePattern(#"#\w+"#, from: text).trimmingCharacters(in: .whitespaces)
     }
 
     /// Remove action tags only
