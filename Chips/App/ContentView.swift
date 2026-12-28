@@ -21,6 +21,7 @@ struct ContentView: View {
 // MARK: - Tab Bar Navigation (iPhone)
 struct TabBarNavigation: View {
     @State private var selectedTab: AppTab = .chips
+    @ObservedObject private var linkRouter = ChipsLinkRouter.shared
 
     var body: some View {
         TabView(selection: $selectedTab) {
@@ -42,12 +43,14 @@ struct TabBarNavigation: View {
                 }
                 .tag(AppTab.settings)
         }
+        .onChange(of: linkRouter.openCount) { _, _ in selectedTab = .chips }
     }
 }
 
 // MARK: - Sidebar Navigation (iPad/Mac)
 struct SidebarNavigation: View {
     @State private var selectedTab: AppTab? = .chips
+    @ObservedObject private var linkRouter = ChipsLinkRouter.shared
 
     var body: some View {
         NavigationSplitView {
@@ -92,6 +95,7 @@ struct SidebarNavigation: View {
                     .foregroundStyle(.secondary)
             }
         }
+        .onChange(of: linkRouter.openCount) { _, _ in selectedTab = .chips }
     }
 }
 
