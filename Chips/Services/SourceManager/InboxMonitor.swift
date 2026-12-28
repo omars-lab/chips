@@ -156,7 +156,7 @@ final class InboxMonitor: ObservableObject {
                 // Add duration if specified
                 if let duration = parsed.actionTags.first(where: { $0.type == .duration })?.value,
                    let minutes = Int(duration.replacingOccurrences(of: "m", with: "")) {
-                    actionData["duration"] = minutes * 60
+                    actionData["expectedDuration"] = minutes * 60
                 }
 
                 if let jsonData: Data = try? JSONSerialization.data(withJSONObject: actionData),

@@ -58,7 +58,7 @@ final class PersistenceController: ObservableObject {
     /// - Parameter inMemory: If true, uses an in-memory store (for previews/testing)
     init(inMemory: Bool = false) {
         // Use programmatic model
-        let model = CoreDataModel.createModel()
+        let model = CoreDataModel.shared
         container = NSPersistentCloudKitContainer(name: "Chips", managedObjectModel: model)
 
         if inMemory {
@@ -98,8 +98,13 @@ final class PersistenceController: ObservableObject {
         container.viewContext.automaticallyMergesChangesFromParent = true
         container.viewContext.mergePolicy = NSMergeByPropertyObjectTrumpMergePolicy
 
-        // Enable query generations for consistent reads
-        try? container.viewContext.setQueryGenerationFrom(.current)
+        // Enable query generations for consistent reads. Not for the in-memory
+        // (/dev/null) store: SQLite there does not support query generations, and a
+        // pinned generation makes every save throw "Unsupported feature in this
+        // configuration" (this broke previews and the Core Data tests).
+        if !inMemory {
+            try? container.viewContext.setQueryGenerationFrom(.current)
+        }
     }
 
     // MARK: - Convenience Methods

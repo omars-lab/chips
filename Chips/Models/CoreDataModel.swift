@@ -3,7 +3,13 @@ import CoreData
 /// Programmatic Core Data model definition
 /// This allows us to define the model in code rather than using .xcdatamodeld
 enum CoreDataModel {
-    static func createModel() -> NSManagedObjectModel {
+    /// The one model for the process. Core Data maps each NSManagedObject subclass
+    /// (Chip, ChipSource, ...) to one entity; building a new model per container makes
+    /// several models claim the same class, so `Chip(context:)` and `+entity` become
+    /// ambiguous and saves fail. Every container must use this shared instance.
+    static let shared: NSManagedObjectModel = createModel()
+
+    private static func createModel() -> NSManagedObjectModel {
         let model = NSManagedObjectModel()
 
         // ChipSource Entity

@@ -51,7 +51,8 @@ final class MarkdownParser {
             }
 
             if let durationTag = actionTags.first(where: { $0.type == .duration }) {
-                payload["duration"] = parseDuration(durationTag.value ?? "")
+                // Key must match ActionPayload.expectedDuration, which Chip.actionData decodes.
+                payload["expectedDuration"] = parseDuration(durationTag.value ?? "")
             }
 
             guard let jsonData = try? JSONSerialization.data(withJSONObject: payload),
@@ -164,8 +165,14 @@ final class MarkdownParser {
         let rawText = extractPlainText(from: item)
         guard !rawText.isEmpty else { return nil }
 
-        // Check for task list checkbox
-        let (isTaskItem, isCompleted, cleanedText) = parseTaskListItem(rawText)
+        // Check for task list checkbox. swift-markdown parses "- [ ]" / "- [x]" into
+        // ListItem.checkbox and drops the box from the text, so read that first.
+        let (isTaskItem, isCompleted, cleanedText): (Bool, Bool, String)
+        switch item.checkbox {
+        case .checked: (isTaskItem, isCompleted, cleanedText) = (true, true, rawText)
+        case .unchecked: (isTaskItem, isCompleted, cleanedText) = (true, false, rawText)
+        case nil: (isTaskItem, isCompleted, cleanedText) = parseTaskListItem(rawText)
+        }
 
         // Extract link if present
         let (title, url) = extractLink(from: item) ?? (cleanedText, nil)
