@@ -234,6 +234,8 @@ struct ChipCardView: View {
         #else
         .buttonStyle(.plain)
         #endif
+        .accessibilityLabel(chip.unwrappedTitle)
+        .accessibilityIdentifier("chip:\(chip.unwrappedTitle)")  // lets a script or UI test press a chip by its words
         .onHover { hovering in
             withAnimation(.easeInOut(duration: 0.15)) {
                 isHovered = hovering
