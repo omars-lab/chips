@@ -51,6 +51,8 @@ struct ChipRowView: View {
                 )
         }
         .buttonStyle(.plain)
+        .accessibilityLabel(chip.unwrappedTitle)
+        .accessibilityIdentifier("chip:\(chip.unwrappedTitle)")  // lets a script or UI test press a chip by its words
         .swipeActions(edge: .trailing) {
             Button {
                 toggleCompleted()
@@ -261,6 +263,8 @@ struct ChipRowView: View {
             .padding(.horizontal, 4)
         }
         .buttonStyle(.plain)
+        .accessibilityLabel(chip.unwrappedTitle)
+        .accessibilityIdentifier("chip:\(chip.unwrappedTitle)")  // lets a script or UI test press a chip by its words
         #endif
     }
     
